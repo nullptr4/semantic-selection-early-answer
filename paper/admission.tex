@@ -1,0 +1,95 @@
+\section{A minimum price for service}
+\label{sec:service}
+Giving the client fewer answers might appear to solve the conditioning problem. The following price applies even to a system that needs to serve just one labeling with arbitrarily small positive probability. Define
+\begin{equation}
+ L=\min\left\{\sum_i\ell_i x_i:
+       \sum_i w_i x_i\ge\gamma^2 W,\ 0\le x_i\le1\right\}.
+ \label{eq:floor}
+\end{equation}
+The optimizer sorts by decreasing fanout per token and buys the last key fractionally. The relaxation uses optimistic replies, no padding and no integrality constraint. Its role is to rule out plans cheaply.
+
+\begin{theorem}[Conditional price floor]\label{thm:price}
+If $B<L$, any policy satisfying~\eqref{eq:budget} has $\Pr_Y(E_B)=0$ for every labeling. The policy may adaptively randomize probes, termination and individual output rows.
+\end{theorem}
+
+\begin{proof}
+For the proof alone place a single full-support prior on labelings, with independent Bernoulli$(q)$ bits at the keys. Fix the random tape and a timely transcript. Changing any unread label preserves the entire path including its report. The unread bits under this prior therefore remain independent Bernoulli$(q)$. The per-label guarantee cannot itself be conditioned on this path. We will use it only after integrating over paths.
+
+In~\eqref{eq:margin}, the choice of $q$ cancels the coefficient of $k_i$ in the expected loss. Every report has posterior mean loss $aU$. Let $S$ be the paid row mass. Since $a/(a+d)=\gamma^2$, $B<L$ implies $dH\le dS<a(W-S)=aU$. If the loss has zero variance this transcript fails surely. Otherwise standardize the centered loss sum to variance one and call it $X$. Each nonconstant term has standardized fourth moment $1/[q(1-q)]-3\le3$. Expanding the sum's fourth power using independence gives $\mathbb E X^4\le3$. Interpolation between the first and fourth absolute moments yields $\mathbb E|X|\ge1/\sqrt3$. As $\mathbb E X_+=\mathbb E|X|/2$, Cauchy--Schwarz gives
+$\Pr(X>0)\ge1/12$. Positive deviations force a strict miss.
+
+Thus under the common prior,
+$\Pr(M\cap E_B)\ge\Pr(E_B)/12$. Averaging~\eqref{eq:budget} under the same prior gives the upper bound $.05\Pr(E_B)$. Full support completes the argument.
+\end{proof}
+
+\paragraph{How severe can selection be?}
+Let $S(B)$ be the maximum fractional mass affordable by $B<L$, $g=aW-(a+d)S(B)$ and $v=q(1-q)(2-\tau)^2\sum_i w_i^2$. The same conditional mean gap is at least $g$ and the conditional variance at most $v$. The one-sided variance bound implies that if \emph{any} labeling receives service, some served labeling has conditional failure at least $\max\{1/12,g^2/(v+g^2)\}$. For unit keys and $B=(\gamma^2-\epsilon)n$ this tends to one for fixed $0<\epsilon<\gamma^2$. This adversarial statement makes no prediction of the error on an individual measured table.
+
+\paragraph{Why the location of randomness matters.}
+Even under the weaker marginal promise, randomizing only the stop or the answer cannot usually get below $L$. Suppose the next key on continuation is deterministic given the previous probes. Fix a labeling and its longest prefix costing less than $L$, using additive lower prices. All possible earlier stops share this path. Complete the suffix by all zeros or all ones. No single report can pass both completions. Indeed if it selects $K$ unseen rows, the two losses are $\tau K$ and $\tau U-(2-\tau)K$, whose maximum is at least $aU>dH$. Couple the two executions by identical tapes. Whenever the original execution returns within the prefix, the other two give the same answer and at least one fails. Thus the probability of paying less than $L$ is at most $2\delta$. This proof allows splitting keys. It breaks when different tapes can choose different keys to probe.
+
+\paragraph{An exact finite test for positive service.}
+The fractional floor trades tightness for speed. On a small join with deterministic schedule prices and free reporting, enumerating triples $c=(S,z,r)$ of an affordable probe set, reply pattern and corrected report characterizes \emph{existence} of service on at least one labeling: positive service is feasible if and only if nonnegative weights $p_c$ summing to one satisfy $\sum_{c\sim Y}p_c(\mathbf 1\{r\text{ misses on }Y\}-\delta)\le 0$ for every $Y$. On unit keys with integer budget $k\le n$, permutation symmetry reduces this LP to $(k+1)(n-k+1)$ variables and $n+1$ constraints. Existence alone says nothing about serving a prescribed fraction of inputs; Theorems~\ref{thm:second} and~\ref{thm:availability} characterize the asymptotic first-service threshold and upper-bound uniform minimum availability above $L$.
+
+
+\subsection{How tight is the service floor?}
+In a flat join with unit prices and fanouts, let $k_*$ be the smallest integer budget at which some policy satisfying~\eqref{eq:budget} can serve any labeling with positive probability. This question concerns the first feasible answer. Serving a prescribed fraction of clients is stronger.
+
+\begin{theorem}[First feasible answer]\label{thm:second}
+With $b=q(1-q)$ and $z=\Phi^{-1}(.95)$ for the standard normal distribution,
+\[
+ \frac{dk_*-a(n-k_*)}{\sqrt{n-k_*}}\ \longrightarrow\ 2bz .
+\]
+In particular $k_*=\gamma^2 n+\Theta(\sqrt n)$.
+\end{theorem}
+
+\begin{proof}
+Write $m=n-k$, $\alpha=z(1-\tau)/2$, $v=(1-\tau)^2/4$. For the upper bound take $k$ such that $(dk-am)/\sqrt m$ tends to $2bz+\epsilon$ for fixed $\epsilon>0$. Probe a fixed prefix of $k$ keys. Serve only if all are positive. Independently report each remaining key with probability $q+\alpha/\sqrt m$ for sufficiently large $m$. If a fraction $f$ of the tail is positive, the loss centered at $am$ and divided by $\sqrt m$ has mean $(\tau-2f)\alpha$ and variance tending uniformly to
+$B(f)=b[\tau^2+4(1-\tau)f]$.
+The normal approximation is uniform by Berry--Esseen since the summands are bounded and the unscaled variance is $\Omega(m)$. Its limiting .95 quantile is at most $2bz$ by
+\begin{equation}
+ \sqrt{B(f)+v(\tau-2f)^2}=2b+(1-\tau)(f-q).
+ \label{eq:square}
+\end{equation}
+This gives conditional validity and, with Theorem~\ref{thm:price}, shows $m=\Theta(n)$ at $k_*$.
+
+For the converse take $k=k_*$ and a subsequence with normalized threshold at most $2bz-\epsilon$. Extend every timely path to $k$ observations, filling with fresh probes and correcting their labels. This preserves service and can only help accuracy. A prior giving posterior failure above .05 on \emph{every} such path contradicts service by the integration argument of Theorem~\ref{thm:price}.
+
+We construct the prior to offset the evidence in even the most favorable observed prefix. Draw $u$ on $[-R,R]$, $R=m^{1/16}$, with density proportional to the $N(\alpha,v)$ density times $p^{-k}$, where $p=q+u/\sqrt m$. Draw independent labels with probability $p$ given $u$. This is a finite positive density after normalization and $0<p<1$ for large $m$. On a fixed tape, a path with $t$ observed negatives has likelihood $p^{k-t}(1-p)^t$. Its posterior for $u$ is therefore the truncated normal tilted by $((1-p)/p)^t$.
+
+Put $\lambda=t/\sqrt m$ and now let $f$ be the fraction of unread keys \emph{selected} by the report. Conditional on $u$, the normalized loss $Z=(\sum Z_i-am)/\sqrt m$ has mean $(\tau-2f)u$ and variance $B(f)+o(1)$ uniformly. The same uniform normal approximation applies. Success requires
+$Z\le 2bz-\epsilon-d\lambda$.
+
+From any sequence of putative paths with posterior error at most .05, take a subsequence with $f$ converging and $\lambda$ tending to a finite limit or to infinity. Use the same letters for finite limits. If $\lambda$ stays bounded, the log tilt, up to a constant, is
+$-\lambda u/b+O(\lambda R^2/\sqrt m)$.
+The posterior converges in total variation to $N(\alpha-v\lambda/b,v)$. Mixing the conditional normals and using~\eqref{eq:square} gives limiting .95 quantile
+\[
+ (\tau-2f)(\alpha-v\lambda/b)+z\sqrt{B(f)+v(\tau-2f)^2}
+ =2bz-(\tau-2f)v\lambda/b .
+\]
+This exceeds the success threshold by at least $\epsilon$ since $d>(2-\tau)v/b$. The limiting variance is positive.
+
+If $\lambda$ diverges, pass to a further subsequence. For $\lambda/R\to\infty$ the support gives $|u|=o(\lambda)$. For $\lambda=O(R)$ the uniform log-tilt error is $O(R^3/\sqrt m)=o(1)$. The posterior is within $o(1)$ in total variation of $N(\alpha-v\lambda/b,v)$ truncated to $[-R,R]$. Its distance from the projection of its center onto this interval is tight. For an interior center one side contains length $R$. For an exterior center the inward distance has a truncated half-normal density tilted by a decreasing exponential. Hence $|u|\le v\lambda/b+O_P(1)$. Conditional noise has bounded variance, so $Z\ge-(2-\tau)v\lambda/b-O_P(1)$ and failure tends to one. Both cases contradict the assumed paths. Rounding $k$ changes the normalized threshold by $o(1)$.
+\end{proof}
+
+\subsection{Can a uniform availability promise hold above \texorpdfstring{$L$}{L}?}
+Theorem~\ref{thm:second} asks whether even one labeling can be served. How often can an executor serve the worst labeling? Define $p_{\min}(B)=\max_{\pi}\min_Y \Pr_Y^\pi(E_B)$, where here and below we maximize over plans satisfying~\eqref{eq:budget}. Retain the information model of Section~\ref{sec:contract}. Let $S_B$ and $V_B$ be the fractional knapsack maxima of $\sum_i x_i w_i$ and $\sum_i x_i w_i^2$, respectively, restricted to \emph{affordable keys} $\{i:\ell_i\le B\}$ with $\sum_i x_i \ell_i\le B$ and $0\le x_i\le 1$.
+
+\begin{theorem}[Uniform service-availability ceiling]\label{thm:availability}
+Take the witness product law $Q=\mathrm{Bern}(q)^n$, and let $A(B)=\max_\pi \Pr_Q^\pi(E_B)$ over policies satisfying~\eqref{eq:budget}. If $G=aW-(a+dq)S_B>0$ and $V_B>0$, then
+\begin{equation}
+ p_{\min}(B)\ \le\ A(B)\ \le\ \min\!\left\{1,\ \frac{\exp\!\bigl(-2G^2/(d^2V_B)\bigr)}{1-12\delta}\right\}.
+ \label{eq:availability}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Integrating~\eqref{eq:budget} over $Q$ and applying the fourth-moment lower bound $1/12$ on $E_B\cap\{dH<aU\}$ gives $(1-12\delta)\Pr_Q(E_B)\le\Pr_Q(E_B\cap\{aS+dH\ge aW\})$. On every tape, expand each batch in a fixed key order, stopping at the earliest of $E_B$, abort, or the last step before exceeding $B$, and pad stopped paths with null steps (at most $n$ steps total, so $(S,H)$ matches the conditioning step even for anytime policies). For $t>0$ and $M_i(t)=e^{taw_i}(1-q+qe^{tdw_i})$, the product of $e^{t(a+dY_i)w_i}/M_i(t)$ over acquired keys is a mean-one martingale. Every served acquisition set is feasible for the affordable-key knapsack $K(t,B)=\max\sum_{i:\ell_i\le B}x_i\log M_i(t)$. Markov's inequality yields $A(B)\le\min\{1,\inf_{t>0}\exp(K(t,B)-taW)/(1-12\delta)\}$. Hoeffding's lemma gives $\log M_i(t)\le t(a+dq)w_i+t^2d^2w_i^2/8$, hence $K(t,B)\le t(a+dq)S_B+t^2d^2V_B/8$. Minimizing at $t^*=4G/(d^2V_B)>0$ gives~\eqref{eq:availability}.
+\end{proof}
+
+Since $V_B\le\sum_i w_i^2$ and $a/(a+dq)=\gamma$, the ceiling vanishes whenever $S_B/W$ stays strictly below $\gamma$ and the effective count $W^2/\sum_i w_i^2$ diverges. To see why dispersion matters, take unit prices, $\tau=.90$, $B=1$, one key of weight $140m$ and $3m$ keys of weight 20, for any positive integer $m$. Probe the heavy key and serve only if positive. Report its rows and nine rows from each remaining key. Each unread key then contributes exactly $8.1$ loss regardless of its label. Since $dH=28m>24.3m$, service is always accurate and $A(1)\ge q=.45$ even though $S_B/W=.70<\gamma$.
+ For illustration, on unit keys with $\tau=.90$, $n=10{,}000$ and $B=7{,}500$, the rounded lower bound on first service is $\lceil\gamma^2 n\rceil=6{,}695$, yet $G=4{,}050-.495\cdot 7{,}500=337.5$ gives $A(7{,}500)\le 2.5e^{-759.375}\ll .01$. Thus a uniform 1\% availability SLA is provably infeasible even well above $L$.
+
+\paragraph{One-sided scope.}
+Theorem~\ref{thm:availability} is strictly a \emph{one-sided infeasibility certificate} for uniform minimum availability. Individual requests may still succeed at $B\ge L$. Even $S_B/W\ge\gamma$ cannot ensure high availability. On unit keys, comparing the all-zero labeling against single-positive labelings yields $p_{\min}(k)\le\frac{\delta}{1-2\delta}\frac{k}{n-k}$ for any adaptive policy ($\delta<1/2$), so at $\delta=.05$ even $\beta=.85>\gamma$ leaves $p_{\min}\le 17/54\approx .3148$.
+

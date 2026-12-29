@@ -1,0 +1,205 @@
+\section{Evaluation}
+\label{sec:eval}
+We ask three questions. Where does sampling save work that a conditional service cannot promise? How much of that saving comes from continuing to repair? Does a lower inference bill survive actual SQL execution and comparison to strong samplers?
+
+\subsection{Queries, references and controls}
+A setting fixes a relation, a text predicate, a model and a target. For vector queries (V) we compare the cosine similarities to two fixed descriptions using all-MiniLM-L6-v2. For inference queries (N) we compare entailment and contradiction logits of nli-MiniLM2-L6-H768 against the positive description. Both classify ties as positive. We use FP32 ONNX Runtime, truncate at 112 tokens and normalize mean non-padding embeddings for V. For example, the flight query compares \emph{The airport is named in honor of a person} with \emph{The airport is named for a place or geographic feature}. N uses only the first statement. Models define separate reference sets.
+
+\paragraph{Earlier joins.}
+Of 68 settings, 56 informed the design of Commit. Sakila~\cite{sakila} supplies 16,044 rentals joined through inventory to 958 films. We ask about action (.90) and family relationships (.95). UCI News Aggregator~\cite{news} supplies articles grouped by story. We ask whether the earliest headline describes change (.90) or risk (.95). Three successive partitions of 512, 512 and 256 stories per category in four categories contain 113,557, 120,109 and 56,414 articles. These account for 48 settings on one source. SNAP HEP-TH\footnote{\url{https://snap.stanford.edu/data/cit-HepTh.html}} contributes 352,807 citation edges and 23,180 cited titles. We ask about gravity or spacetime (.95) and theoretical analysis or modeling (.90).
+
+We froze Commit and the predicates before scoring the next eight settings. Historical OpenFlights data\footnote{\url{https://openflights.org/data.php}} give 67,175 routes to 3,214 airports after removing 221 null and 267 unmatched destinations. We ask about personal names (.95) and coastal or island locations (.90). USDA SR28\footnote{\url{https://fdc.nal.usda.gov/download-datasets/}} joins 679,045 nutrient measurements to 8,789 foods. Predicates ask about preparation by cooking (.90) and primarily plant ingredients (.95). One pair of airport identifiers has identical encoded input. We also checked the zero-error comparison with the two coalesced. The last four settings use the 1,000,209 MovieLens 1M ratings and 3,706 rated movies~\cite{harper}. Title, year and genre names are used to assess suitability for children (.95) or suspense and danger (.90). The relation had been used for a genre control before these predicates were chosen.
+
+\paragraph{Independent source and model transfer.}
+The Museum of Modern Art collection\footnote{\url{https://doi.org/10.5281/zenodo.25529495}, metadata snapshot \texttt{6aa8da0}.} supplies artwork credits joined to artist names and biographies. We retained 176,922 matching contributor slots, including repeated credits, on 14,783 keys. The predicates ask whether the creator is an individual (.95) and whether the creator was active before 1950 (.90). We froze these tasks and the earlier policies before scoring this source. A separate transfer changes the reference model on the complete flight and food joins to Qwen2.5-0.5B-Instruct. We compare next-token logits for Yes and No under a fixed prompt, FP32, without truncation. All 256 checks of sign stability under rebatching agreed, covering 32 small absolute margins and 32 random additional keys per setting. The 24,006 decoder labels provide a model change on familiar data.
+
+Carry was designed \emph{after} observing all these reference tables. Its evaluation is retrospective throughout. The source and model transfers are reported separately. Seeds, predicates, partitions and models do not constitute independent datasets.
+
+\paragraph{Measurement.}
+A full length-sorted census supplies reference labels for replay. Planners see replies only through a paid callback. We reconstruct the charged groups and compare row-level membership to the census. Within each setting we average prices over 64 runs before taking ratios. We then report the mean of ratios with equal weight per setting and, as a sensitivity check, the ratio of sums. These estimands can disagree. For example, the first gives a cheap predicate as much influence as an expensive one. The primary replay seed ranges start at 61200 for Commit, 95200 for PPS, 96300 for Hybrid and 134600 for Carry and its ablations. Distinct pseudorandom streams derived from the query seed implement sampling, repair ordering and reporting. The probability statements assume fresh ideal coins. Finite seed counts test implementation and cost, not worst-case risk.
+
+\paragraph{Baselines.}
+We compare with $D_\ell$, deterministic splitting, Commit, three sampling controls and published proxy procedures. The first two sampling controls were developed after the initial flight and food measurements and fixed before the movie transfer.
+
+\emph{PPS} maintains 256 independent slots drawn proportional to residual fanout. At rounded-down prefix fractions $0,.1,\ldots,.9,.95,.975$ of the density order it retains each surviving slot and replaces expired slots from the remaining tail. The unconditional slot law is correct by induction. It checks both inclusion and exclusion using one-sided binomial limits rounded up to .001 with risk $1/480$ per test. Correcting known labels improves either proposal. The method can fall back to a census, and has no 5\% price limit.
+
+\emph{Hybrid} uses the first physical batch boundary reaching each fraction on a deterministic replay schedule with reordered batches. It spends $1/960$ per side per look. It admits a sample only when its price plus the remaining uncached price through the current block fit 105\% of the original $D_\ell$ price through that block. It splits risk between the sample tests and a more conservative Commit report using exponent four. Its ceiling is relative to $D_\ell$, which can be more expensive than Commit.
+
+\emph{CS-WOR} fills half a wave by density and the rest by fanout-weighted draws without replacement. We sort the combined wave by length and pack in groups of 16. Cumulative checkpoints start at 32 and grow by a factor of $5/4$ rounded up to batch boundaries. The two sequential tests each mix alternatives with multipliers $\{0,2,4,6,7\}/8$ equally and use threshold 40. At $\min(\lfloor n/2\rfloor,2048)$ keys or half the census bill, the plan switches to packed density order. Seeds start at 112300. We also evaluate adaptations of SUPG~\cite{kang2020} and LOTUS~\cite{patel2025} on the same NLI predicates. Their information and risk targets differ from~\eqref{eq:budget}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.97\textwidth]{prices.pdf}
+\caption{Left, finite-population expected work at $\theta=\gamma$ for $\tau=.90$. The first three curves fix the sample size at $\lceil n^{2/3}\rceil$. The fourth optimizes the one-correction rule over sample sizes at the known evaluation prevalence. Right, each marker is one setting averaged over 64 seeds. Green shading marks $0\le(\theta-\gamma)n^{1/3}\le1$. The horizontal scale is linear inside $[-1,1]$ and logarithmic outside. Overlapping points near price parity include many low-prevalence queries.}
+\Description{Continuing to correct is much cheaper than falling back at the fixed sample size. Large empirical cost reductions cluster above the inclusion boundary.}
+\label{fig:prices}
+\end{figure*}
+
+\subsection{Does the critical scale appear at finite sizes?}
+We first isolate the statistical mechanism on unit keys. For each target $\tau=t/u$ in lowest terms, take $n=(2u-t)8^j$, $j=2,\ldots,8$, and exactly $\gamma n$ positives. Draw $m$ distinct keys uniformly. For $X$ negatives use the upper limit
+$\min\{1,(X+\lceil\sqrt{1.5m}\rceil)/m\}$ from the without-replacement Hoeffding bound. Each tested policy is valid for all labelings. The first returns the literal full set only when the limit is at most $p_0$. The second removes sampled negatives and tests once. Both take a census if the test fails. The third keeps correcting in a uniform permutation. With $B_0$ negatives in the population, the expected position of the $j$th additional negative, when available, is $j(n-m+1)/(B_0-X+1)$ by symmetry of the gaps. We sum over the hypergeometric distribution using ratios from its mode, truncating each tail below $10^{-16}$ relative mass before normalization.
+
+Figure~\ref{fig:prices} shows the result. At $n=184{,}549{,}376$ and $\tau=.90$, continuing correction costs 2.67 million probes in expectation at the fixed pilot. Testing once and falling back costs 184.08 million. But when allowed to choose the best $m$ on a grid $\lceil 2^{j/4}\rceil$ through census, one-time correction costs 2.21 million, beating the fixed continued plan. The best continued plan costs 1.48 million. For $\tau=.95$ the corresponding best grid costs at $n=352{,}321{,}536$ are 4.62 and 3.21 million. These are sensitivity calculations with access to the evaluation prevalence. The result supports the value of corrections while warning against attributing every gain to the timing of a correction.
+
+\subsection{Which probes can the optimizer avoid?}
+\begin{table}[t]
+\centering\small
+\caption{Mean padded price relative to $D_\ell$ and misses across all runs in each column. The 12 matched settings are a subset of the 68. Dashes mark comparisons not run on those groups.}
+\label{tab:ratios}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Plan & Earlier 68 & Matched 12 & MoMA 4 & Qwen 4\\
+Runs per plan & 4,352 & 768 & 256 & 256\\
+\midrule
+Commit & .849 / 5 & .801 / 1 & .590 / 2 & .789 / 0\\
+PPS & .812 / 0 & .714 / 0 & .273 / 0 & .831 / 0\\
+Hybrid & .808 / 0 & .674 / 0 & .287 / 0 & .803 / 0\\
+CS-WOR & -- & .785 / 0 & -- & --\\
+\midrule
+Plain & .801 / 1 & .693 / 0 & .359 / 0 & .798 / 0\\
+Credit & .789 / 1 & .690 / 0 & .322 / 0 & .798 / 0\\
+Carry & .774 / 8 & .685 / 2 & .295 / 0 & .796 / 3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Deterministic acquisition.}
+On the first 56 settings Commit reduces padded work relative to $D_\ell$ in 54 with two ties. The mean ratio is .859. Against the deterministic split control it has 4 wins, 7 ties and 45 losses. Large groups can make an integer split close to $qw_i$, at the cost of assigning contradictory decisions to the same key. On the eight frozen flight and food settings Commit uses .817 of $D_\ell$ on average. In each, it costs less than a lower bound for any zero-error whole-key plan. For this comparison a zero-error stop requires gain $\tau W$ from keys contributing $(\tau+dY_i)w_i$ each. We minimize length fractionally, using the labels of paid keys and giving every remaining key the optimistic positive label. Coalescing the duplicate input preserves the eight strict comparisons. The split plan beats Commit on all four food settings and loses on all four flight settings.
+
+\paragraph{Repair ablations.}
+Plain uses Carry's pilot and schedule but tests only $u\le p_0$ at sample looks. Credit deducts verified negatives at these looks. Both retain corrections in the answer and use the same fallback as Carry. Carry also tests during replay and permits the additional random repair phase. Its difference from Credit includes both changes. In the earlier group only 4 of 4,352 Carry runs released in the extra random phase. Another 433 released during sampling and 252 during deterministic replay. Most releases after sampling thus used work already in the deterministic order.
+
+\begin{table}[t]
+\centering\small
+\caption{Observed position relative to the boundary on the earlier 68 settings (mean ratios to Commit; $P<L$ and Miss count Carry runs). The 21 News partitions share one corpus and are shown separately from MovieLens.}
+\label{tab:band}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Stratum & $n$ & Credit & Carry & PPS & Hyb. & $P<L$ & Miss\\
+\midrule
+$\theta<\gamma$ &42&1.008&1.003&1.140&.996&18&8\\
+Band, News &21&.940&.897&.761&.993&217&0\\
+Band, Movie &1&.185&.157&.201&.217&64&0\\
+$\theta>\gamma+s$ &4&.059&.059&.147&.295&252&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The largest savings are easy to misinterpret. Plain, Credit and Carry all use .059 of Commit on average in the four high-prevalence cases (Table~\ref{tab:band}), where Carry beats both PPS (4/4, mean Carry/PPS .376) and Hybrid (4/4, .312). Across the 22 critical-band settings, 21 share the single News corpus, where Carry beats Hybrid on 21/21 (mean .903, pooled .889) but trails PPS on 18/21 (Carry wins 3/21, mean 1.206, pooled 1.230). On the lone MovieLens band setting, Carry beats both PPS (.785) and Hybrid (.725). Carry therefore has no universal critical-band advantage over PPS. This grouping uses true prevalence only retrospectively; identical pre-query table and threshold geometry yields opposite Carry-versus-PPS winners in 26 of 36 multi-setting buckets, so prevalence cannot serve as an optimizer input. No measured setting has a head of $\lceil n^{2/3}\rceil$ keys reaching $\gamma^2$ mass.
+
+\paragraph{Gross savings and the service floor.}
+Carry is cheaper than Commit in 34 of 68 settings and more expensive in the other 34. The most expensive individual realization costs 1.049 times Commit. Across 29 settings, 551 runs finish below $L$. Eight settings have mean price below $L$. Define the gross saving of a draw as $(1-P/C)_+$ with Commit bill $C$. Of its sum over all draws, 96.86\% comes from draws with $P<L$. The mean gross saving is .1057 and mean overpayment .0082. Counting only the discount below the floor itself, the mean $(L-P)_+/C$ is .0830. These are distinct measurements. Theorem~\ref{thm:price} precludes offering service at these low budgets under the conditional contract. It does not forbid individual cheap draws under a looser fixed budget.
+
+Only one of the eight observed misses is below $L$. Seven occur among 252 replay releases, the other on a fallback. On MoMA, 179 of 256 runs are below $L$, all successful. On Qwen no run is below $L$. There are three failures among just seven replay releases, versus three among all 256 reports. The denominator changes the operational interpretation even where the price floor is not crossed.
+
+\paragraph{Tracing a correction.}
+Consider MoMA vector person at seed 134600. Commit's all-positive prefix costs 24,464 tokens. Its actual bill is 25,440. Carry plans 603 slots but buys only 256. The sample implies a requirement of 3,290 verified negative rows. During replay the counter reaches 3,347, with 1,167 tokens spent outside the prefix, within its 1,223.2 allowance. Carry stops after 676 keys and 8,391 tokens. Credit, which does not test the counter during replay, spends 26,147. In hindsight even the full set would pass. The work buys evidence that this particular answer is accurate.
+
+Now consider decoder plant at seed 134637. Of 679,045 rows, 239,450 are positive. Including every row except verified negatives requires at least 414,390 such negatives for a score of .95. The sampled bound understates this requirement at 412,024. The executor stops at 412,628, leaving 26,967 false positives and a score of .9467. A single incorrect limit can therefore affect a later replay release even when every subsequent probe is exact.
+
+\paragraph{Other acquisition policies and price ceilings.}
+Across all 68 earlier settings, Carry achieves the lowest equal-weight mean ratio to $D_\ell$ (.774 vs.\ .808 for Hybrid and .812 for PPS; Table~\ref{tab:ratios}). However, pooled token sums flip the ranking (Table~\ref{tab:pool}): Carry pays 4.35\% more total tokens than PPS and 2.63\% more than Hybrid. A single large low-prevalence join, HEP-TH citation NLI gravity, accounts for $+68{,}556$ tokens against PPS and $+54{,}842$ against Hybrid, exceeding the entire 68-setting pooled gap.
+
+\begin{table}[t]
+\centering\small
+\caption{Pathwise price-cap contrast across the 68 earlier settings (4,352 runs per plan). Counts relative to $1.05\times$Commit contrast with Carry's contract; Hybrid and PPS do not promise that ceiling.}
+\label{tab:caps}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Plan & $>1.05C$ & Set. & Peak/$C$ & $>D_\ell$ & Miss\\
+\midrule
+Carry & 0 & 0 & 1.049 & 95 & 8\\
+Credit & 0 & 0 & 1.049 & 106 & 1\\
+Hybrid & 195 & 7 & 1.070 & 30 & 0\\
+PPS & 1,886 & 36 & 1.540 & 1,403 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Carry and Credit enforce per-execution price control relative to Commit (Table~\ref{tab:caps}). Neither exceeds $1.05C$ on any of the 4,352 earlier runs (peak 1.049). By contrast, Hybrid enforces $1.05D_\ell$ (30 runs exceed $D_\ell$ yet all stay within $1.05D_\ell$, while 195 exceed $1.05C$), and uncapped PPS exceeds $D_\ell$ on 1,403 runs and $1.05C$ on 1,886 runs (peak 1.540). Under the same $1.05C$ ceiling, Credit eliminates seven of Carry's eight misses at only 0.98\% higher pooled cost, making Credit a strong conservative alternative when early-release upside matters less. On the 12 matched settings, CS-WOR beats Commit on five settings but exceeds $D_\ell$ on 277 of 768 runs (peak $1.169D_\ell$). The mean false discovery proportion (zero for empty sets) on those 12 settings is .073 for Carry, .066 for Commit, .039 for PPS and .016 for CS-WOR.
+
+\begin{table}[t]
+\centering\small
+\caption{Sensitivity to aggregation. Each entry compares Carry with the specified plan on the same settings. ``Mean'' averages price ratios. ``Pool'' divides total prices.}
+\label{tab:pool}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{vs.\ Commit}&\multicolumn{2}{c}{vs.\ PPS}&\multicolumn{2}{c}{vs.\ Hybrid}\\
+& Mean & Pool & Mean & Pool & Mean & Pool\\
+\midrule
+Earlier 68 & .902 & .808 & .963 & 1.044 & .931 & 1.026\\
+Matched 12 & .855 & .809 & .927 & 1.005 & .960 & 1.028\\
+MoMA 4 & .387 & .864 & .791 & 1.369 & .760 & 1.306\\
+Qwen 4 & 1.009 & 1.009 & .970 & .923 & .992 & .993\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Carry beats Commit on 34 of 68 earlier settings (3 of 12 matched). On MoMA, Carry's mean ratios favor it against both PPS (.791) and Hybrid (.760), yet pooled work favors PPS (1.369) and Hybrid (1.306) because the expensive NLI person query has only 6.49\% positive rows (versus 95.00\% for vector person). On all four decoder queries ($\theta<\gamma$), Carry averages 1.009 times Commit. The 5\% input cap also leaves room for short calls: Carry averages 1.347 times as many physical calls as Commit across the earlier 68 settings.
+
+\subsection{What does a proxy change?}
+We use the six NLI settings on flight, food and movies with a complete vector pass as proxy. The adaptations use 50 score quantiles, 256 calibration draws, 64 seeds per setting starting at 104200 and cached key labels. We compute quantiles and calibrate on fact rows. Caching and charging operate on distinct keys, packing each wave by length. We use SUPG revision \texttt{cff4e7e} and LOTUS importance weight .9. SUPG's joint selector targets precision one and recall $\gamma$. The LOTUS cascade targets both precision and recall $\tau$. We also correct every sampled key in its output and evaluate a separate change to the calibration moments. We report even the favorable case in which proxy computation is free.
+
+\begin{table}[t]
+\centering\small
+\caption{Same NLI decisions, six settings. Prices relative to $D_\ell$ with a free proxy and with a vector token priced at .1 reference tokens (sensitivity). SUPG and LOTUS enforce stricter Precision+Recall goals than $F_1\ge\tau$, and rows use separate seed streams.}
+\label{tab:proxy}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Procedure & Free & .1 & Misses / 384\\
+\midrule
+Commit, proxy study seeds & .792 & .792 & 0\\
+Proxy gain order with Commit & .796 & .892 & 0\\
+SUPG joint selector & 1.599 & 1.696 & 1\\
+LOTUS cascade & .919 & 1.016 & 197\\
+Correct sampled keys & .919 & 1.016 & 174\\
+Full-sample moments & 1.237 & 1.333 & 20\\
+\midrule
+Carry, replay seeds & .555 & .555 & 1\\
+Hybrid, replay seeds & .545 & .545 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The gain order ranks by estimated certificate gain per token. It slightly improves the free-proxy result on flight person (.794 versus .796). In the tested LOTUS revision (\texttt{f5c2ed6}) the two conditional means on either side of a recall cutoff need not estimate the respective contributions to total positive mass. The full-sample variant computes moments of the importance-weighted positive indicator times the group indicator over \emph{all} draws. This post hoc change reduces misses but raises cost (Table~\ref{tab:proxy}). These results concern specific adaptations and calibration budgets. They do not test the original systems under all their supported assumptions.
+
+The retail illustration in Figure~\ref{fig:service} is a separate diagnostic using UCI Online Retail~\cite{chen2015retail}. We restrict to positive quantities and prices, remove bulk sales of at least twelve units, and select 512 distinct normalized descriptions by fixed hash outside the UK, representing 6,258 residual rows. We chose the kitchen example after inspecting a smaller study. It uses the modified moments with fresh seeds and an NLI reference. The illustrated cutoff counts keys, not tokens. The example motivates conditioning, independently of our plan comparisons.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{budgets.pdf}
+\caption{Baseline token savings from conditional dual pruning across all 76 settings, stacked by termination reason. Shaded cuts (10--70\%, 532 pairs) are a descriptive follow-up added after the pre-registered 80--125\% grid (380 pairs) exhibited zero root rejections.}
+\Description{Stacked bar chart of token savings percentage across budget cutoffs from 10 to 125 percent of census price, separating descriptive tight budgets from pre-registered generous budgets.}
+\label{fig:budgets}
+\end{figure}
+
+\subsection{Budget decisions before the last batch}
+We compare dual-pruned Commit against stopping immediately before the first Commit batch that exceeds budget $B$ (Figure~\ref{fig:budgets}). On all 912 setting--budget pairs across both grids, coverage is preserved identically (\texttt{served} $\iff C\le B$), with zero cost or call regressions, and root rejection holds if and only if $B<L$. We keep the two grids strictly separate. On the pre-registered 80--125\% grid (380 pairs, 370 served), 10 requests are declined with zero root or zero-call rejections; dual pruning saves 119,920 of 15,275,520 tokens (0.79\% overall; 9.99\% of rejected-request cost; 1.17\% across the 340 earlier pairs, 0 on MoMA, 9,392 on Qwen). On the descriptive 10--70\% follow-up grid (532 pairs, 158 served, 374 declined), pruning saves 5,763,632 of 13,209,424 tokens (43.63\% overall; 68.66\% of rejected cost; 12,185 calls). Here \emph{root} ($B<L$, 247 rejections) contributes 75.02\% of savings (4,323,648 tokens), while one non-root discrete continuation check (News partition~3 \emph{t\_change} at 30\%, $B=1{,}968\ge L=1{,}852.7$) also declines at zero calls (248 zero-call vs.\ 0 baseline free). At 70\% alone, all 76 queries pass the root check, yet incremental pruning saves 512,112 of 2,870,624 tokens (17.84\% overall; 56.44\% of rejected cost; 978 calls; Qwen food plant is 54.56\%).
+
+\begin{table*}[t]
+\centering\small
+\caption{Primary four-arm SQLite measurements (seeds 139000--139003, zero power events, max clock gap 0.043\,s; strictly separate from the companion Credit run). Times are medians in seconds. Ratios are medians of within-round ratios with Carry in the numerator.}
+\label{tab:live}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+&\multicolumn{4}{c}{Median seconds}&\multicolumn{3}{c}{Paired time ratio to}&\multicolumn{2}{c}{vs.\ Hybrid}\\
+Setting & Commit & PPS & Hybrid & Carry & Commit & PPS & Hybrid & Tokens & Calls\\
+\midrule
+Flights N, coast & 12.21 & 14.16 & 12.15 & 12.13 & 0.993 & 0.859 & 1.001 & 0.985 & 0.985\\
+Flights N, person & 18.53 & 16.62 & 15.87 & 17.60 & 1.014 & 1.077 & 1.039 & 1.142 & 1.241\\
+Food N, cooked & 34.88 & 2.45 & 2.60 & 1.56 & 0.043 & 0.637 & 0.584 & 0.405 & 2.219\\
+Food N, plant & 51.60 & 48.61 & 50.23 & 56.49 & 1.184 & 1.160 & 1.131 & 1.092 & 1.231\\
+Movies N, children & 10.17 & 2.46 & 2.23 & 2.03 & 0.200 & 0.868 & 0.923 & 0.747 & 2.467\\
+Movies N, suspense & 7.54 & 8.88 & 8.29 & 8.04 & 1.060 & 0.897 & 0.964 & 0.979 & 1.105\\
+MoMA N, early & 6.40 & 1.96 & 1.86 & 1.11 & 0.183 & 0.564 & 0.610 & 0.289 & 1.125\\
+MoMA N, person & 76.07 & 45.63 & 50.06 & 76.26 & 0.992 & 1.337 & 1.457 & 1.550 & 1.646\\
+MoMA V, early & 1.27 & 0.63 & 0.65 & 0.52 & 0.410 & 0.820 & 0.803 & 0.284 & 0.997\\
+MoMA V, person & 2.43 & 1.32 & 1.38 & 0.87 & 0.361 & 1.037 & 1.000 & 0.905 & 2.121\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Does the price advantage survive execution?}
+We run an in-memory SQLite join on an AMD Ryzen 7 H 255 using four inference threads. A timed query groups the facts, retrieves and encodes text, plans, performs CPU inference and materializes ordered identifiers (excluding model/data load, indexing and verification). Each setting runs a census warm-up and four balanced Williams rounds. All measurements exceed the 5\% background CPU threshold on the shared host, so timings remain descriptive; zero system suspensions overlapped either series. We keep the two timing series strictly separate.
+
+In the primary four-arm series (seeds 139000--139003, 160 runs, max clock gap 0.043\,s; Table~\ref{tab:live}), Carry, PPS and Hybrid record zero misses, while Commit misses once (movie NLI suspense, seed 139003, $F_1=.8999$). \textbf{Hybrid finishes fastest overall at 619.17\,s}, ahead of PPS (665.46\,s), Carry (761.61\,s, $+23.0\%$ vs.\ Hybrid, $+14.5\%$ vs.\ PPS) and Commit (919.77\,s). Carry wins 6/10 paired median ratios against both Hybrid (21/40 rounds) and PPS (26/40 rounds), and 7/10 against Commit (28/40 rounds). Its aggregate lag stems from the two large low-prevalence joins, MoMA NLI person (76.26\,s vs.\ 50.06\,s Hybrid, 45.63\,s PPS) and food NLI plant (56.49\,s vs.\ 50.23\,s Hybrid, 48.61\,s PPS). On the lone matched in-band setting, movie NLI children, Carry finishes fastest at 2.03\,s despite issuing 2.47$\times$ Hybrid's physical calls. In the separate earlier four-arm series comparing Credit (seeds 136900--136903, 160 runs, zero misses), Carry and Credit paid identical padded prices in 38/40 rounds (totals 646.36\,s vs.\ 658.46\,s Credit, 556.51\,s PPS, 830.85\,s Commit), confirming that Carry's additional replay tests and random-repair phase rarely changed the realized price in this timing series.

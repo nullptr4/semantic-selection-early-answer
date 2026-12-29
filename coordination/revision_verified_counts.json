@@ -1,0 +1,906 @@
+{
+  "budgets": {
+    "client_contracts": {
+      "100": {
+        "base": 3072512,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 0,
+          "prefix": 0,
+          "root": 0
+        },
+        "calls_saved": 0,
+        "free": 0,
+        "improved": 0,
+        "n": 76,
+        "reasons": {},
+        "reduction": 0.0,
+        "rejected_base": 0,
+        "rejected_reduction": null,
+        "saved": 0,
+        "served": 76
+      },
+      "110": {
+        "base": 3072512,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 0,
+          "prefix": 0,
+          "root": 0
+        },
+        "calls_saved": 0,
+        "free": 0,
+        "improved": 0,
+        "n": 76,
+        "reasons": {},
+        "reduction": 0.0,
+        "rejected_base": 0,
+        "rejected_reduction": null,
+        "saved": 0,
+        "served": 76
+      },
+      "125": {
+        "base": 3072512,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 0,
+          "prefix": 0,
+          "root": 0
+        },
+        "calls_saved": 0,
+        "free": 0,
+        "improved": 0,
+        "n": 76,
+        "reasons": {},
+        "reduction": 0.0,
+        "rejected_base": 0,
+        "rejected_reduction": null,
+        "saved": 0,
+        "served": 76
+      },
+      "80": {
+        "base": 2998448,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 9392,
+          "prefix": 102544,
+          "root": 0
+        },
+        "calls_saved": 315,
+        "free": 0,
+        "improved": 5,
+        "n": 76,
+        "reasons": {
+          "batch": 2,
+          "continuation": 1,
+          "prefix": 4
+        },
+        "reduction": 0.03733131273245359,
+        "rejected_base": 1011808,
+        "rejected_reduction": 0.11062968468326007,
+        "saved": 111936,
+        "served": 69
+      },
+      "90": {
+        "base": 3059536,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 3008,
+          "prefix": 4976,
+          "root": 0
+        },
+        "calls_saved": 23,
+        "free": 0,
+        "improved": 3,
+        "n": 76,
+        "reasons": {
+          "continuation": 2,
+          "prefix": 1
+        },
+        "reduction": 0.0026095460226648747,
+        "rejected_base": 188400,
+        "rejected_reduction": 0.04237791932059448,
+        "saved": 7984,
+        "served": 73
+      },
+      "all": {
+        "base": 15275520,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 12400,
+          "prefix": 107520,
+          "root": 0
+        },
+        "calls_saved": 338,
+        "free": 0,
+        "improved": 8,
+        "n": 380,
+        "reasons": {
+          "batch": 2,
+          "continuation": 3,
+          "prefix": 5
+        },
+        "reduction": 0.007850469247528072,
+        "rejected_base": 1200208,
+        "rejected_reduction": 0.0999160145574767,
+        "saved": 119920,
+        "served": 370
+      },
+      "decoder": {
+        "base": 4239264,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 9392,
+          "prefix": 0,
+          "root": 0
+        },
+        "calls_saved": 8,
+        "free": 0,
+        "improved": 1,
+        "n": 20,
+        "reasons": {
+          "continuation": 1
+        },
+        "reduction": 0.002215478913320803,
+        "rejected_base": 393408,
+        "rejected_reduction": 0.02387343419554254,
+        "saved": 9392,
+        "served": 19
+      },
+      "moma": {
+        "base": 1605712,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 0,
+          "prefix": 0,
+          "root": 0
+        },
+        "calls_saved": 0,
+        "free": 0,
+        "improved": 0,
+        "n": 20,
+        "reasons": {
+          "batch": 1
+        },
+        "reduction": 0.0,
+        "rejected_base": 259680,
+        "rejected_reduction": 0.0,
+        "saved": 0,
+        "served": 19
+      },
+      "prior": {
+        "base": 9430544,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 3008,
+          "prefix": 107520,
+          "root": 0
+        },
+        "calls_saved": 330,
+        "free": 0,
+        "improved": 7,
+        "n": 340,
+        "reasons": {
+          "batch": 1,
+          "continuation": 2,
+          "prefix": 5
+        },
+        "reduction": 0.011720214655697487,
+        "rejected_base": 547120,
+        "rejected_reduction": 0.2020178388653312,
+        "saved": 110528,
+        "served": 332
+      }
+    },
+    "revision_budget": {
+      "10": {
+        "base": 598272,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 0,
+          "prefix": 27024,
+          "root": 537216
+        },
+        "calls_saved": 1417,
+        "free": 71,
+        "improved": 74,
+        "n": 76,
+        "reasons": {
+          "prefix": 3,
+          "root": 71
+        },
+        "reduction": 0.9431161745827985,
+        "rejected_base": 567344,
+        "rejected_reduction": 0.9945288925237599,
+        "saved": 564240,
+        "served": 2
+      },
+      "20": {
+        "base": 1142624,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 3184,
+          "prefix": 122736,
+          "root": 716784
+        },
+        "calls_saved": 1930,
+        "free": 64,
+        "improved": 71,
+        "n": 76,
+        "reasons": {
+          "continuation": 2,
+          "prefix": 5,
+          "root": 64
+        },
+        "reduction": 0.7375164533564847,
+        "rejected_base": 902848,
+        "rejected_reduction": 0.9333841355355498,
+        "saved": 842704,
+        "served": 5
+      },
+      "30": {
+        "base": 1596592,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 38448,
+          "prefix": 130432,
+          "root": 918432
+        },
+        "calls_saved": 2485,
+        "free": 57,
+        "improved": 68,
+        "n": 76,
+        "reasons": {
+          "batch": 1,
+          "continuation": 7,
+          "prefix": 5,
+          "root": 56
+        },
+        "reduction": 0.6810205738222413,
+        "rejected_base": 1295280,
+        "rejected_reduction": 0.839441665122599,
+        "saved": 1087312,
+        "served": 7
+      },
+      "40": {
+        "base": 2002944,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 25280,
+          "prefix": 240960,
+          "root": 830368
+        },
+        "calls_saved": 2192,
+        "free": 34,
+        "improved": 51,
+        "n": 76,
+        "reasons": {
+          "batch": 12,
+          "continuation": 8,
+          "prefix": 9,
+          "root": 34
+        },
+        "reduction": 0.5474980828220859,
+        "rejected_base": 1387296,
+        "rejected_reduction": 0.7904643277281849,
+        "saved": 1096608,
+        "served": 13
+      },
+      "50": {
+        "base": 2343776,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 96912,
+          "prefix": 139776,
+          "root": 759536
+        },
+        "calls_saved": 1915,
+        "free": 17,
+        "improved": 37,
+        "n": 76,
+        "reasons": {
+          "batch": 14,
+          "continuation": 9,
+          "prefix": 11,
+          "root": 17
+        },
+        "reduction": 0.4250508581024808,
+        "rejected_base": 1657712,
+        "rejected_reduction": 0.6009632553784976,
+        "saved": 996224,
+        "served": 25
+      },
+      "60": {
+        "base": 2654592,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 26880,
+          "prefix": 76240,
+          "root": 561312
+        },
+        "calls_saved": 1268,
+        "free": 5,
+        "improved": 18,
+        "n": 76,
+        "reasons": {
+          "batch": 13,
+          "continuation": 6,
+          "prefix": 9,
+          "root": 5
+        },
+        "reduction": 0.25029533728723663,
+        "rejected_base": 1676112,
+        "rejected_reduction": 0.3964126502286243,
+        "saved": 664432,
+        "served": 43
+      },
+      "70": {
+        "base": 2870624,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 2688,
+          "prefix": 509424,
+          "root": 0
+        },
+        "calls_saved": 978,
+        "free": 0,
+        "improved": 6,
+        "n": 76,
+        "reasons": {
+          "batch": 6,
+          "continuation": 1,
+          "prefix": 6
+        },
+        "reduction": 0.17839744947439998,
+        "rejected_base": 907424,
+        "rejected_reduction": 0.5643580068413443,
+        "saved": 512112,
+        "served": 63
+      },
+      "all": {
+        "base": 13209424,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 193392,
+          "prefix": 1246592,
+          "root": 4323648
+        },
+        "calls_saved": 12185,
+        "free": 248,
+        "improved": 325,
+        "n": 532,
+        "reasons": {
+          "batch": 46,
+          "continuation": 33,
+          "prefix": 48,
+          "root": 247
+        },
+        "reduction": 0.43632727664733906,
+        "rejected_base": 8394016,
+        "rejected_reduction": 0.6866358129410285,
+        "saved": 5763632,
+        "served": 158
+      },
+      "decoder": {
+        "base": 3439840,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 1760,
+          "prefix": 395936,
+          "root": 1796592
+        },
+        "calls_saved": 2397,
+        "free": 12,
+        "improved": 18,
+        "n": 28,
+        "reasons": {
+          "continuation": 1,
+          "prefix": 5,
+          "root": 12
+        },
+        "reduction": 0.6379040885622587,
+        "rejected_base": 2583936,
+        "rejected_reduction": 0.8492036954475652,
+        "saved": 2194288,
+        "served": 10
+      },
+      "moma": {
+        "base": 1294368,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 64464,
+          "prefix": 61168,
+          "root": 48576
+        },
+        "calls_saved": 523,
+        "free": 2,
+        "improved": 8,
+        "n": 28,
+        "reasons": {
+          "continuation": 5,
+          "prefix": 1,
+          "root": 2
+        },
+        "reduction": 0.13458923582783258,
+        "rejected_base": 925232,
+        "rejected_reduction": 0.18828574887163435,
+        "saved": 174208,
+        "served": 20
+      },
+      "prior": {
+        "base": 8475216,
+        "by_reason": {
+          "batch": 0,
+          "continuation": 127168,
+          "prefix": 789488,
+          "root": 2478480
+        },
+        "calls_saved": 9265,
+        "free": 234,
+        "improved": 299,
+        "n": 476,
+        "reasons": {
+          "batch": 46,
+          "continuation": 27,
+          "prefix": 42,
+          "root": 233
+        },
+        "reduction": 0.400595807823659,
+        "rejected_base": 4884848,
+        "rejected_reduction": 0.6950341136510286,
+        "saved": 3395136,
+        "served": 128
+      }
+    }
+  },
+  "replay": {
+    "cap": {
+      "carry": {
+        "over_commit": 0,
+        "over_density": 95,
+        "peak": 1.048572744014733,
+        "settings": 0
+      },
+      "credit": {
+        "over_commit": 0,
+        "over_density": 106,
+        "peak": 1.048572744014733,
+        "settings": 0
+      },
+      "hybrid": {
+        "over_commit": 195,
+        "over_density": 30,
+        "peak": 1.0704225352112675,
+        "settings": 7
+      },
+      "pps": {
+        "over_commit": 1886,
+        "over_density": 1403,
+        "peak": 1.5403481012658229,
+        "settings": 36
+      }
+    },
+    "groups": {
+      "above": {
+        "carry": {
+          "mean_ratio": 1.0,
+          "misses": 0,
+          "n": 4,
+          "pooled": 1.0,
+          "price": 0.04637889219837383,
+          "wins": 0
+        },
+        "coin": {
+          "mean_ratio": 0.05859231379226156,
+          "misses": 1,
+          "n": 4,
+          "pooled": 0.031988077418184845,
+          "price": 0.6957820714888584,
+          "wins": 4
+        },
+        "credit": {
+          "mean_ratio": 1.0,
+          "misses": 0,
+          "n": 4,
+          "pooled": 1.0,
+          "price": 0.04637889219837383,
+          "wins": 0
+        },
+        "hybrid": {
+          "mean_ratio": 0.3123739316593999,
+          "misses": 0,
+          "n": 4,
+          "pooled": 0.26280417830497843,
+          "price": 0.23741331447133118,
+          "wins": 4
+        },
+        "pps": {
+          "mean_ratio": 0.37603774023426473,
+          "misses": 0,
+          "n": 4,
+          "pooled": 0.3889440208664337,
+          "price": 0.11378473479307269,
+          "wins": 4
+        }
+      },
+      "all": {
+        "carry": {
+          "mean_ratio": 1.0,
+          "misses": 8,
+          "n": 68,
+          "pooled": 1.0,
+          "price": 0.7742012684950415,
+          "wins": 0
+        },
+        "coin": {
+          "mean_ratio": 0.9024829768964948,
+          "misses": 5,
+          "n": 68,
+          "pooled": 0.8075070679762426,
+          "price": 0.8489841765005127,
+          "wins": 34
+        },
+        "credit": {
+          "mean_ratio": 0.9809545084760495,
+          "misses": 1,
+          "n": 68,
+          "pooled": 0.9901979950134978,
+          "price": 0.789000370670279,
+          "wins": 42
+        },
+        "hybrid": {
+          "mean_ratio": 0.9312651667004824,
+          "misses": 0,
+          "n": 68,
+          "pooled": 1.0262976173359417,
+          "price": 0.8084847164644635,
+          "wins": 40
+        },
+        "pps": {
+          "mean_ratio": 0.9627562463100057,
+          "misses": 0,
+          "n": 68,
+          "pooled": 1.0435474519080448,
+          "price": 0.812427501946049,
+          "wins": 39
+        }
+      },
+      "band": {
+        "carry": {
+          "mean_ratio": 1.0,
+          "misses": 0,
+          "n": 22,
+          "pooled": 1.0,
+          "price": 0.7609597119736666,
+          "wins": 0
+        },
+        "coin": {
+          "mean_ratio": 0.8633661853558617,
+          "misses": 2,
+          "n": 22,
+          "pooled": 0.723205969299025,
+          "price": 0.8795723184108408,
+          "wins": 22
+        },
+        "credit": {
+          "mean_ratio": 0.9500455322075512,
+          "misses": 0,
+          "n": 22,
+          "pooled": 0.9451158519183628,
+          "price": 0.7993656511131245,
+          "wins": 19
+        },
+        "hybrid": {
+          "mean_ratio": 0.894691294029346,
+          "misses": 0,
+          "n": 22,
+          "pooled": 0.8799274417809947,
+          "price": 0.8451684077528471,
+          "wins": 22
+        },
+        "pps": {
+          "mean_ratio": 1.1869261895052314,
+          "misses": 0,
+          "n": 22,
+          "pooled": 1.1980517570921292,
+          "price": 0.6482362077709983,
+          "wins": 4
+        }
+      },
+      "below": {
+        "carry": {
+          "mean_ratio": 1.0,
+          "misses": 8,
+          "n": 42,
+          "pooled": 1.0,
+          "price": 0.8504537387011586,
+          "wins": 0
+        },
+        "coin": {
+          "mean_ratio": 1.0033432641896105,
+          "misses": 2,
+          "n": 42,
+          "pooled": 1.002446922767598,
+          "price": 0.8475524931200222,
+          "wins": 8
+        },
+        "credit": {
+          "mean_ratio": 0.9953310682810771,
+          "misses": 1,
+          "n": 42,
+          "pooled": 0.9939557331701746,
+          "price": 0.8542967931499222,
+          "wins": 23
+        },
+        "hybrid": {
+          "mean_ratio": 1.0093649319130855,
+          "misses": 0,
+          "n": 42,
+          "pooled": 1.0642031001084211,
+          "price": 0.8436572021698944,
+          "wins": 14
+        },
+        "pps": {
+          "mean_ratio": 0.9012118480721008,
+          "misses": 0,
+          "n": 42,
+          "pooled": 1.0460812444451761,
+          "price": 0.9649698719570732,
+          "wins": 31
+        }
+      },
+      "citation": {
+        "carry": {
+          "mean_ratio": 1.0,
+          "misses": 1,
+          "n": 4,
+          "pooled": 1.0,
+          "price": 0.39667045627149944,
+          "wins": 0
+        },
+        "coin": {
+          "mean_ratio": 0.5015395456413642,
+          "misses": 0,
+          "n": 4,
+          "pooled": 0.7649606515514477,
+          "price": 0.6829301144920152,
+          "wins": 3
+        },
+        "credit": {
+          "mean_ratio": 0.9874283456180338,
+          "misses": 1,
+          "n": 4,
+          "pooled": 0.9886197049172499,
+          "price": 0.40598484380521266,
+          "wins": 1
+        },
+        "hybrid": {
+          "mean_ratio": 0.6858727900254226,
+          "misses": 0,
+          "n": 4,
+          "pooled": 1.0991649879817074,
+          "price": 0.3742838397314306,
+          "wins": 2
+        },
+        "pps": {
+          "mean_ratio": 0.6950970513940504,
+          "misses": 0,
+          "n": 4,
+          "pooled": 1.1261945661259793,
+          "price": 0.3688266846122529,
+          "wins": 2
+        }
+      },
+      "flight": {
+        "carry": {
+          "mean_ratio": 1.0,
+          "misses": 0,
+          "n": 4,
+          "pooled": 1.0,
+          "price": 0.7404127608957639,
+          "wins": 0
+        },
+        "coin": {
+          "mean_ratio": 1.003481026042808,
+          "misses": 0,
+          "n": 4,
+          "pooled": 1.0040556500163447,
+          "price": 0.7377241118993725,
+          "wins": 0
+        },
+        "credit": {
+          "mean_ratio": 1.0,
+          "misses": 0,
+          "n": 4,
+          "pooled": 1.0,
+          "price": 0.7404127608957639,
+          "wins": 0
+        },
+        "hybrid": {
+          "mean_ratio": 1.0595051988109216,
+          "misses": 0,
+          "n": 4,
+          "pooled": 1.069031359392417,
+          "price": 0.6976046670620303,
+          "wins": 2
+        },
+        "pps": {
+          "mean_ratio": 1.0027599281469668,
+          "misses": 0,
+          "n": 4,
+          "pooled": 1.0115259271541164,
+          "price": 0.7573423801820034,
+          "wins": 2
+        }
+      },
+      "food": {
+        "carry": {
+          "mean_ratio": 1.0,
+          "misses": 1,
+          "n": 4,
+          "pooled": 1.0,
+          "price": 0.708240282595682,
+          "wins": 0
+        },
+        "coin": {
+          "mean_ratio": 0.7666693840030696,
+          "misses": 1,
+          "n": 4,
+          "pooled": 0.7866933607341684,
+          "price": 0.8954649266753987,
+          "wins": 1
+        },
+        "credit": {
+          "mean_ratio": 0.9996420709639151,
+          "misses": 0,
+          "n": 4,
+          "pooled": 0.9996028218679047,
+          "price": 0.7085581912178864,
+          "wins": 2
+        },
+        "hybrid": {
+          "mean_ratio": 0.9052227435477325,
+          "misses": 0,
+          "n": 4,
+          "pooled": 1.0322812358191837,
+          "price": 0.6927273577915184,
+          "wins": 2
+        },
+        "pps": {
+          "mean_ratio": 0.9027499021467431,
+          "misses": 0,
+          "n": 4,
+          "pooled": 1.028337383043607,
+          "price": 0.6948674466076595,
+          "wins": 2
+        }
+      },
+      "movie": {
+        "carry": {
+          "mean_ratio": 1.0,
+          "misses": 1,
+          "n": 4,
+          "pooled": 1.0,
+          "price": 0.606329344810287,
+          "wins": 0
+        },
+        "coin": {
+          "mean_ratio": 0.7945187564815172,
+          "misses": 0,
+          "n": 4,
+          "pooled": 0.7256044003273671,
+          "price": 0.7693126649730442,
+          "wins": 2
+        },
+        "credit": {
+          "mean_ratio": 0.9516243299769654,
+          "misses": 0,
+          "n": 4,
+          "pooled": 0.9752316395856054,
+          "price": 0.6209023016219684,
+          "wins": 2
+        },
+        "hybrid": {
+          "mean_ratio": 0.9138780588701265,
+          "misses": 0,
+          "n": 4,
+          "pooled": 0.9532186006713304,
+          "price": 0.6322706824410624,
+          "wins": 4
+        },
+        "pps": {
+          "mean_ratio": 0.8769727354993008,
+          "misses": 0,
+          "n": 4,
+          "pooled": 0.8742784018251768,
+          "price": 0.688396996651657,
+          "wins": 3
+        }
+      },
+      "news": {
+        "carry": {
+          "mean_ratio": 1.0,
+          "misses": 4,
+          "n": 48,
+          "pooled": 1.0,
+          "price": 0.8302751347905672,
+          "wins": 0
+        },
+        "coin": {
+          "mean_ratio": 0.9563559626851039,
+          "misses": 4,
+          "n": 48,
+          "pooled": 0.9381801704992812,
+          "price": 0.869511060548068,
+          "wins": 27
+        },
+        "credit": {
+          "mean_ratio": 0.9781662827197001,
+          "misses": 0,
+          "n": 48,
+          "pooled": 0.9723970825176279,
+          "price": 0.8491894924889781,
+          "wins": 35
+        },
+        "hybrid": {
+          "mean_ratio": 0.9558732532432089,
+          "misses": 0,
+          "n": 48,
+          "pooled": 0.9394175864337598,
+          "price": 0.8693304293010317,
+          "wins": 29
+        },
+        "pps": {
+          "mean_ratio": 1.0014830908036494,
+          "misses": 0,
+          "n": 48,
+          "pooled": 0.9959941424021475,
+          "price": 0.8764149186771671,
+          "wins": 27
+        }
+      },
+      "sakila": {
+        "carry": {
+          "mean_ratio": 1.0,
+          "misses": 1,
+          "n": 4,
+          "pooled": 1.0,
+          "price": 0.7464671023556669,
+          "wins": 0
+        },
+        "coin": {
+          "mean_ratio": 0.7997303428504065,
+          "misses": 0,
+          "n": 4,
+          "pooled": 0.8209030521631545,
+          "price": 0.9131664558920698,
+          "wins": 1
+        },
+        "credit": {
+          "mean_ratio": 0.9995365048975249,
+          "misses": 0,
+          "n": 4,
+          "pooled": 0.9996172803975424,
+          "price": 0.7468742939861731,
+          "wins": 2
+        },
+        "hybrid": {
+          "mean_ratio": 0.7965500037354899,
+          "misses": 0,
+          "n": 4,
+          "pooled": 0.8217423025273164,
+          "price": 0.9153884812574583,
+          "wins": 1
+        },
+        "pps": {
+          "mean_ratio": 0.871479480439241,
+          "misses": 0,
+          "n": 4,
+          "pooled": 0.9456237620846311,
+          "price": 0.7848550009032532,
+          "wins": 3
+        }
+      }
+    }
+  }
+}

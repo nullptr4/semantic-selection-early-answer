@@ -1,0 +1,7 @@
+# Post hoc operational audit
+
+Written after inspecting Window outcomes. Use all 76 settings and all recorded seeds. No new inference. Keep groups separate. Include Plain, Credit, Carry, Screen, PPS where available, and Commit. Prices use padded input, floors use unpadded lengths. No elapsed-time or individual-table risk inference.
+
+Compute L of conditional_floor.md and the whole-key moment refinement from metadata. Check fractional primal L against the exact dual without seen labels. At B=floor(L/2) and floor(9L/10) compute the worst served conditional error lower bound IF any service exists. Count runs and misses strictly below L, settings with any such return and settings with mean price below L. Count runs below the refined floor separately. For Carry decompose gross savings relative to Commit by whether cost falls below L, and measure the excess discount below L. Normalize within setting by Commit price and give settings equal weight. Retain losses. Count inclusion releases and misses by stage. Check the verified negative mass criterion directly. Keep fallback answers distinct.
+
+Record n, maximum mass, mass of the largest floor(n/100) and ceil(n^(2/3)) keys, smallest count attaining gamma², effective count 1/sum x_i² and membership in [gamma,gamma+n^(-1/3)] with exact comparisons. This is descriptive, not a claim about asymptotic families. Store aggregate counts and rates only. Check small-cylinder posterior failure probabilities for arbitrary split reports separately.
